@@ -240,7 +240,7 @@ namespace carrot {
         }
 
     private:
-        std::shared_ptr<spsc_queue<T, Capacity>> m_queue;
+        std::shared_ptr<spsc_queue<T, Capacity, FullPolicy>> m_queue;
     };
 
     template<typename T, std::size_t Capacity, full_policy FullPolicy, empty_policy EmptyPolicy>
@@ -290,7 +290,7 @@ namespace carrot {
             }
         }
     private:
-        std::shared_ptr<spsc_queue<T, Capacity>> m_queue;
+        std::shared_ptr<spsc_queue<T, Capacity, FullPolicy>> m_queue;
     };
 
     template<typename T, std::size_t Capacity, full_policy FullPolicy, empty_policy EmptyPolicy>

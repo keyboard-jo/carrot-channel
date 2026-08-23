@@ -1,0 +1,62 @@
+Randomness seeded to: 2190945021
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+spsc_benchmark.exe is a Catch2 v3.8.1 host application.
+Run with -? for options
+
+-------------------------------------------------------------------------------
+SPSC Queue - Single-Threaded Micro-Benchmarks
+-------------------------------------------------------------------------------
+C:\Users\justin\Documents\GitHub\carrot-spsc\tests\benchmark_spsc.cpp:6
+...............................................................................
+
+benchmark name                       samples       iterations    est run time
+                                     mean          low mean      high mean
+                                     std dev       low std dev   high std dev
+-------------------------------------------------------------------------------
+Enqueue & Dequeue Roundtrip                    100         21527     4.3054 ms 
+                                        2.56315 ns     2.4911 ns    2.64449 ns 
+                                       0.393082 ns   0.343152 ns     0.5491 ns 
+                                                                               
+
+-------------------------------------------------------------------------------
+SPSC Queue - Bulk Operations Benchmarks
+-------------------------------------------------------------------------------
+C:\Users\justin\Documents\GitHub\carrot-spsc\tests\benchmark_spsc.cpp:20
+...............................................................................
+
+benchmark name                       samples       iterations    est run time
+                                     mean          low mean      high mean
+                                     std dev       low std dev   high std dev
+-------------------------------------------------------------------------------
+Bulk Enqueue + Dequeue (64                                                     
+elements)                                      100           466     5.0794 ms 
+                                        92.7747 ns    90.9313 ns    94.7661 ns 
+                                        9.78395 ns    8.65723 ns     12.751 ns 
+                                                                               
+
+-------------------------------------------------------------------------------
+SPSC Channel - Persistent Worker Thread Benchmarks
+-------------------------------------------------------------------------------
+C:\Users\justin\Documents\GitHub\carrot-spsc\tests\benchmark_spsc.cpp:39
+...............................................................................
+
+benchmark name                       samples       iterations    est run time
+                                     mean          low mean      high mean
+                                     std dev       low std dev   high std dev
+-------------------------------------------------------------------------------
+Persistent Concurrent Single-Item                                              
+(100k)                                         100             1    69.2712 ms 
+                                        683.073 us      661.1 us    709.034 us 
+                                        120.922 us    103.111 us     144.57 us 
+                                                                               
+Persistent Concurrent Bulk (100k in                                            
+Batches of 64)                                 100             1    15.5827 ms 
+                                        160.876 us    153.772 us    176.932 us 
+                                        51.6185 us    25.0533 us    97.2344 us 
+                                                                               
+
+===============================================================================
+test cases: 3 | 3 passed
+assertions: - none -
+
