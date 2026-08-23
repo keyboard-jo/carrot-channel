@@ -9,10 +9,8 @@ A high-performance, header-only C++20 lock-free Single-Producer Single-Consumer 
 * **Lock-Free Ring Buffer**: Utilizes atomic acquire-release semantics for low-latency thread communication without mutexes.
 * **C++20 Concepts & Safety**: Built with modern C++20 features, utilizing concepts for policies, iterator constraints, and batch containers.
 * **Flexible Policies**:
-* **Full Policies**: Choose between dropping messages (`drop_policy`) or yielding/spinning (`spin_policy`) when the buffer is full.
-* **Empty Policies**: Choose between non-blocking polling (`poll_policy`) or blocking/yielding (`wait_policy`) when the buffer is empty.
-
-
+  * **Full Policies**: Choose between dropping messages (`drop_policy`) or yielding/spinning (`spin_policy`) when the buffer is full.
+  * **Empty Policies**: Choose between non-blocking polling (`poll_policy`) or blocking/yielding (`wait_policy`) when the buffer is empty.
 * **Bulk Operations**: Optimized bulk enqueue (`send_bulk`) and dequeue (`recv_bulk`) routines for high-throughput batching.
 * **False Sharing Mitigation**: Cache-line aligned atomic indices and cell buffers using `std::hardware_destructive_interference_size`.
 * **RAII Lifecycle Safety**: Proper manual lifetime management (placement `new` and explicit destructors) for arbitrary non-trivial types.
@@ -47,7 +45,7 @@ include(FetchContent)
 
 FetchContent_Declare(
     carrot-spsc
-    GIT_REPOSITORY https://github.com/keyboard-jo/carrot-channel.git
+    GIT_REPOSITORY [https://github.com/keyboard-jo/carrot-channel.git](https://github.com/keyboard-jo/carrot-channel.git)
     GIT_TAG        v0.1.0
 )
 FetchContent_MakeAvailable(carrot-spsc)
@@ -127,7 +125,7 @@ int main() {
 ### Channel Creation
 
 ```cpp
-auto [tx, rx] = carrot::make_channel<T, Capacity, FullPolicy, EmptyPolicy>();
+auto [tx, rx] = carrot::make_channel<T, Capacity, EmptyPolicy FullPolicy,>();
 
 ```
 
@@ -144,17 +142,50 @@ auto [tx, rx] = carrot::make_channel<T, Capacity, FullPolicy, EmptyPolicy>();
 
 
 
-### Sender (`sender<T, Capacity, EmptyPolicy FullPolicy,>`)
+### Sender (`sender<T, Capacity, FullPolicy, EmptyPolicy>`)
 
 * `bool send(T element)`: Enqueues a single element.
 * `std::size_t send_bulk(InputIt first, InputIt last)`: Enqueues a range of elements via forward iterators.
 * `std::size_t dropped_count() const noexcept`: Returns the total number of dropped messages (if using `drop_policy`).
 
-### Receiver (`receiver<T, Capacity, EmptyPolicy FullPolicy,>`)
+### Receiver (`receiver<T, Capacity, FullPolicy, EmptyPolicy>`)
 
 * `bool recv(T& element_out)`: Receives a single element into a reference.
 * `std::optional<T>`: Receives a single element wrapped in an `std::optional`.
 * `std::size_t recv_bulk(Container& container, std::size_t max_count)`: Dequeues up to `max_count` items directly into any container satisfying the `batch_container` concept (e.g., `std::vector<T>`).
+
+---
+
+## Benchmarks & Performance
+
+`carrot-channel` includes a built-in benchmark suite powered by Catch2 Benchmarks located in the `./benchmarks` directory (`tests/benchmark_spsc.cpp`).
+
+### Running the Benchmarks
+
+To build and execute the performance benchmark suite locally:
+
+```bash
+cmake --preset release -DCARROT_BUILD_BENCHMARKS=ON
+cmake --build --preset release
+./out/build/release/spsc_benchmark
+
+```
+
+To export raw results to a file for programmatic processing or graphing:
+
+```bash
+./out/build/release/spsc_benchmark -r json -o benchmark_results.json
+
+```
+
+> ⚠️ **Verification Note:** Standard functional unit tests pass across supported platforms. Comprehensive runtime memory and thread safety verification under sanitizers (ASan, UBSan, TSan) is currently **in progress / scheduled for testing under a Linux environment** and has not yet been executed for this version.
+
+---
+
+## Design & Implementation Notes
+
+* **Memory Ordering**: Leverages `std::memory_order_acquire` and `std::memory_order_release` to enforce synchronization between the producer and consumer threads with minimal synchronization overhead.
+* **Zero Heap Allocation in Queue**: The backing ring-buffer cells are allocated inline within the `spsc_queue` array structure.
 
 ---
 
@@ -165,10 +196,3 @@ While `carrot-channel` currently provides a high-performance **SPSC** (Single-Pr
 * **MPSC (Multi-Producer Single-Consumer)**: Allowing multiple threads to safely push items concurrently into a single shared queue.
 * **SPMC (Single-Producer Multi-Consumer)**: Enabling one producer to broadcast or distribute work items across multiple worker threads.
 * **MPMC (Multi-Producer Multi-Consumer)**: Fully generalized lock-free ring buffers supporting concurrent producers and consumers.
-
----
-
-## Design & Performance
-
-* **Memory Ordering**: Leverages `std::memory_order_acquire` and `std::memory_order_release` to enforce synchronization between the producer and consumer threads with minimal synchronization overhead.
-* **Zero Heap Allocation in Queue**: The backing ring-buffer cells are allocated inline within the `spsc_queue` array structure.

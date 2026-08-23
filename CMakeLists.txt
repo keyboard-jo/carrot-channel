@@ -5,14 +5,49 @@ project(carrot-spsc
     LANGUAGES CXX
 )
 
-if(MINGW)
-    add_link_options(-static -static-libgcc -static-libstdc++)
-endif()
-
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+option(CARROT_ENABLE_SANITIZERS "Enable runtime sanitizers (ASan, UBSan, TSan)" OFF)
+
+# ------------------------------------------------------------------------------
+# Sanitizer Configuration (Linux / POSIX only)
+# ------------------------------------------------------------------------------
+if(CARROT_ENABLE_SANITIZERS)
+    if(WIN32)
+        message(WARNING "Sanitizers are disabled on Windows builds due to platform toolchain limitations. Run sanitizers on Linux instead.")
+    elseif(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+        set(CARROT_SANITIZER_TYPE "address" CACHE STRING "Sanitizer type: address or thread")
+
+        # Suppress GCC cacheline interference size warning
+        add_compile_options(-Wno-interference-size)
+
+        if(CARROT_SANITIZER_TYPE STREQUAL "address")
+            message(STATUS "Sanitizers Enabled: AddressSanitizer (ASan) & UndefinedBehaviorSanitizer (UBSan)")
+            add_compile_options(
+                -fsanitize=address 
+                -fsanitize=undefined 
+                -fno-omit-frame-pointer 
+                -fno-sanitize-recover=all
+            )
+            add_link_options(-fsanitize=address -fsanitize=undefined)
+        elseif(CARROT_SANITIZER_TYPE STREQUAL "thread")
+            message(STATUS "Sanitizers Enabled: ThreadSanitizer (TSan)")
+            add_compile_options(-fsanitize=thread -fno-omit-frame-pointer)
+            add_link_options(-fsanitize=thread)
+        endif()
+    endif()
+endif()
+
+# Static linking for MinGW (applied when sanitizers aren't active)
+if(MINGW)
+    add_link_options(-static -static-libgcc -static-libstdc++)
+endif()
+
+# ------------------------------------------------------------------------------
+# Library Targets
+# ------------------------------------------------------------------------------
 add_library(carrot-spsc INTERFACE)
 add_library(carrot-spsc::carrot-spsc ALIAS carrot-spsc)
 

@@ -1,4 +1,4 @@
-Randomness seeded to: 2190945021
+Randomness seeded to: 551390703
 
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 spsc_benchmark.exe is a Catch2 v3.8.1 host application.
@@ -14,15 +14,15 @@ benchmark name                       samples       iterations    est run time
                                      mean          low mean      high mean
                                      std dev       low std dev   high std dev
 -------------------------------------------------------------------------------
-Enqueue & Dequeue Roundtrip                    100         21527     4.3054 ms 
-                                        2.56315 ns     2.4911 ns    2.64449 ns 
-                                       0.393082 ns   0.343152 ns     0.5491 ns 
+Enqueue & Dequeue Roundtrip                    100         21612     4.3224 ms 
+                                        2.25093 ns     2.1632 ns    2.49213 ns 
+                                        0.68147 ns    0.28705 ns     1.4119 ns 
                                                                                
 
 -------------------------------------------------------------------------------
 SPSC Queue - Bulk Operations Benchmarks
 -------------------------------------------------------------------------------
-C:\Users\justin\Documents\GitHub\carrot-spsc\tests\benchmark_spsc.cpp:20
+C:\Users\justin\Documents\GitHub\carrot-spsc\tests\benchmark_spsc.cpp:21
 ...............................................................................
 
 benchmark name                       samples       iterations    est run time
@@ -30,15 +30,15 @@ benchmark name                       samples       iterations    est run time
                                      std dev       low std dev   high std dev
 -------------------------------------------------------------------------------
 Bulk Enqueue + Dequeue (64                                                     
-elements)                                      100           466     5.0794 ms 
-                                        92.7747 ns    90.9313 ns    94.7661 ns 
-                                        9.78395 ns    8.65723 ns     12.751 ns 
+elements)                                      100           492     5.0184 ms 
+                                        101.173 ns    100.931 ns    101.728 ns 
+                                        1.80111 ns   0.909007 ns     3.0173 ns 
                                                                                
 
 -------------------------------------------------------------------------------
 SPSC Channel - Persistent Worker Thread Benchmarks
 -------------------------------------------------------------------------------
-C:\Users\justin\Documents\GitHub\carrot-spsc\tests\benchmark_spsc.cpp:39
+C:\Users\justin\Documents\GitHub\carrot-spsc\tests\benchmark_spsc.cpp:40
 ...............................................................................
 
 benchmark name                       samples       iterations    est run time
@@ -46,14 +46,14 @@ benchmark name                       samples       iterations    est run time
                                      std dev       low std dev   high std dev
 -------------------------------------------------------------------------------
 Persistent Concurrent Single-Item                                              
-(100k)                                         100             1    69.2712 ms 
-                                        683.073 us      661.1 us    709.034 us 
-                                        120.922 us    103.111 us     144.57 us 
+(100k)                                         100             1    66.7266 ms 
+                                        605.057 us    591.007 us    627.751 us 
+                                        89.2102 us    62.2829 us    143.894 us 
                                                                                
 Persistent Concurrent Bulk (100k in                                            
-Batches of 64)                                 100             1    15.5827 ms 
-                                        160.876 us    153.772 us    176.932 us 
-                                        51.6185 us    25.0533 us    97.2344 us 
+Batches of 64)                                 100             1    16.6414 ms 
+                                        158.013 us    155.731 us    164.698 us 
+                                        18.2921 us    6.75265 us    39.6789 us 
                                                                                
 
 ===============================================================================

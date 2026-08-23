@@ -10,9 +10,10 @@ TEST_CASE("SPSC Queue - Single-Threaded Micro-Benchmarks", "[benchmark][spsc][si
     int out_val = 0;
 
     BENCHMARK("Enqueue & Dequeue Roundtrip") {
-        queue.enqueue(42);
-        queue.try_dequeue(out_val);
-        return out_val;
+        bool enqueued = queue.enqueue(42);
+        bool dequeued = queue.try_dequeue(out_val);
+
+        return enqueued && dequeued && (out_val == 42);
     };
 }
 
@@ -27,11 +28,11 @@ TEST_CASE("SPSC Queue - Bulk Operations Benchmarks", "[benchmark][spsc][bulk]") 
     output_data.reserve(BatchSize);
 
     BENCHMARK("Bulk Enqueue + Dequeue (64 elements)") {
-        queue.enqueue_bulk(input_data.begin(), input_data.end());
+        std::size_t written = queue.enqueue_bulk(input_data.begin(), input_data.end());
         
         output_data.clear();
-        queue.dequeue_bulk(output_data, BatchSize);
-        return output_data.size();
+        std::size_t read = queue.dequeue_bulk(output_data, BatchSize);
+        return written + read;
     };
 }
 
@@ -82,6 +83,7 @@ TEST_CASE("SPSC Channel - Persistent Worker Thread Benchmarks", "[benchmark][sps
                 while (start_signal.load(std::memory_order_acquire)) {
                     std::this_thread::yield();
                 }
+                return MessageCount;
             });
         };
 
@@ -89,6 +91,7 @@ TEST_CASE("SPSC Channel - Persistent Worker Thread Benchmarks", "[benchmark][sps
         start_signal.store(true, std::memory_order_release);
         if (consumer.joinable()) consumer.join();
     }
+
 
     // ------------------------------------------------------------------------
     // Test 2: Bulk Concurrent Throughput (Batches of 64)
@@ -106,14 +109,15 @@ TEST_CASE("SPSC Channel - Persistent Worker Thread Benchmarks", "[benchmark][sps
         constexpr std::size_t TotalBatches = MessageCount / BatchSize;
 
         std::thread consumer([&, rx = std::move(rx)]() mutable {
+            std::vector<int> batch;
+            batch.reserve(BatchSize);
+
             while (running.load(std::memory_order_relaxed)) {
                 while (!start_signal.load(std::memory_order_acquire) && running.load(std::memory_order_relaxed)) {
                     std::this_thread::yield();
                 }
                 if (!running.load(std::memory_order_relaxed)) break;
 
-                std::vector<int> batch;
-                batch.reserve(BatchSize);
                 for (std::size_t i = 0; i < TotalBatches; ++i) {
                     batch.clear();
                     rx.recv_bulk(batch, BatchSize);
@@ -122,19 +126,22 @@ TEST_CASE("SPSC Channel - Persistent Worker Thread Benchmarks", "[benchmark][sps
             }
         });
 
+        // Pre-allocated OUTSIDE the benchmark timer to isolate vector setup costs
+        std::vector<int> send_batch(BatchSize, 42);
+
         BENCHMARK_ADVANCED("Persistent Concurrent Bulk (100k in Batches of 64)")
         (Catch::Benchmark::Chronometer meter) {
             meter.measure([&] {
                 start_signal.store(true, std::memory_order_release);
 
-                std::vector<int> batch(BatchSize, 42);
                 for (std::size_t i = 0; i < TotalBatches; ++i) {
-                    tx.send_bulk(batch.begin(), batch.end());
+                    tx.send_bulk(send_batch.begin(), send_batch.end());
                 }
 
                 while (start_signal.load(std::memory_order_acquire)) {
                     std::this_thread::yield();
                 }
+                return TotalBatches;
             });
         };
 

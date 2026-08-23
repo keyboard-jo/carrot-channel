@@ -115,7 +115,7 @@ namespace carrot {
                         continue;
                     } else {
                         m_dropped_count.fetch_add(ucount, std::memory_order_relaxed);
-                        return false;
+                        return 0;
                     }
                 }
 
