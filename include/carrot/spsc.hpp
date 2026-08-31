@@ -13,6 +13,26 @@
 
 
 namespace carrot {
+
+    #if defined(__cpp_lib_hardware_interference_size)
+        #if defined(__GNUC__) && !defined(__clang__)
+            #pragma GCC diagnostic push
+            #pragma GCC diagnostic ignored "-Winterference-size"
+        #endif
+
+        // Default hardware destructive interference size (typically 64 bytes)
+        inline constexpr std::size_t cacheline_size = std::hardware_destructive_interference_size;
+
+        #if defined(__GNUC__) && !defined(__clang__)
+            #pragma GCC diagnostic pop
+        #endif
+    #else
+        // Safe standard fallback for x86/ARM64 architectures
+        inline constexpr std::size_t cacheline_size = 64;
+    #endif
+
+
+    
     template<typename P>
     concept full_policy = requires {
         { P::block_on_full } -> std::convertible_to<bool>;
@@ -198,12 +218,6 @@ namespace carrot {
         };
 
         static constexpr std::size_t m_mask = Capacity - 1;
-
-        #ifdef __cpp_lib_hardware_interference_size
-            static constexpr std::size_t cacheline_size = std::hardware_destructive_interference_size;
-        #else
-            static constexpr std::size_t cacheline_size = 64; // Safe standard fallback for x86/ARM
-        #endif
 
         alignas(cacheline_size) std::atomic_size_t m_write_idx{0};
         alignas(cacheline_size) std::atomic_size_t m_read_idx{0};

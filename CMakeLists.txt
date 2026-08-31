@@ -9,7 +9,47 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+# ------------------------------------------------------------------------------
+# Build Options
+# ------------------------------------------------------------------------------
+set(CARROT_IS_TOP_LEVEL OFF)
+if(CMAKE_CURRENT_SOURCE_DIR STREQUAL CMAKE_SOURCE_DIR)
+    set(CARROT_IS_TOP_LEVEL ON)
+endif()
+
 option(CARROT_ENABLE_SANITIZERS "Enable runtime sanitizers (ASan, UBSan, TSan)" OFF)
+option(CARROT_ENABLE_WARNINGS "Enable strict compiler warnings" ${CARROT_IS_TOP_LEVEL})
+option(CARROT_WARNINGS_AS_ERRORS "Treat compiler warnings as errors" ${CARROT_IS_TOP_LEVEL})
+
+option(CARROT_BUILD_EXAMPLES "Build examples" ${CARROT_IS_TOP_LEVEL})
+option(CARROT_BUILD_TESTS "Build unit tests" ${CARROT_IS_TOP_LEVEL})
+option(CARROT_BUILD_BENCHMARKS "Build benchmarks" ${CARROT_IS_TOP_LEVEL})
+
+# ------------------------------------------------------------------------------
+# Warning Flags Setup
+# ------------------------------------------------------------------------------
+set(CARROT_WARNING_FLAGS)
+
+if(CARROT_ENABLE_WARNINGS)
+    if(MSVC)
+        list(APPEND CARROT_WARNING_FLAGS /W4)
+        if(CARROT_WARNINGS_AS_ERRORS)
+            list(APPEND CARROT_WARNING_FLAGS /WX)
+        endif()
+    elseif(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+        list(APPEND CARROT_WARNING_FLAGS -Wall -Wextra -Wpedantic)
+        if(CARROT_WARNINGS_AS_ERRORS)
+            list(APPEND CARROT_WARNING_FLAGS -Werror)
+        endif()
+    endif()
+endif()
+
+# Helper function to apply warnings safely to local targets
+function(carrot_apply_warnings TARGET_NAME)
+    if(CARROT_WARNING_FLAGS)
+        target_compile_options(${TARGET_NAME} PRIVATE ${CARROT_WARNING_FLAGS})
+    endif()
+endfunction()
 
 # ------------------------------------------------------------------------------
 # Sanitizer Configuration (Linux / POSIX only)
@@ -59,18 +99,13 @@ target_include_directories(carrot-spsc
 
 target_compile_features(carrot-spsc INTERFACE cxx_std_20)
 
-set(CARROT_IS_TOP_LEVEL OFF)
-if(CMAKE_CURRENT_SOURCE_DIR STREQUAL CMAKE_SOURCE_DIR)
-    set(CARROT_IS_TOP_LEVEL ON)
-endif()
-
-option(CARROT_BUILD_EXAMPLES "Build examples" ${CARROT_IS_TOP_LEVEL})
-option(CARROT_BUILD_TESTS "Build unit tests" ${CARROT_IS_TOP_LEVEL})
-option(CARROT_BUILD_BENCHMARKS "Build benchmarks" ${CARROT_IS_TOP_LEVEL})
-
+# ------------------------------------------------------------------------------
+# Executables (Examples, Tests, Benchmarks)
+# ------------------------------------------------------------------------------
 if(CARROT_BUILD_EXAMPLES)
     add_executable(spsc_example examples/example_spsc.cpp)
     target_link_libraries(spsc_example PRIVATE carrot-spsc)
+    carrot_apply_warnings(spsc_example)
 endif()
 
 # Fetch Catch2 if tests OR benchmarks are enabled
@@ -94,6 +129,7 @@ if(CARROT_BUILD_TESTS)
             carrot-spsc 
             Catch2::Catch2WithMain
     )
+    carrot_apply_warnings(spsc_test)
 
     list(APPEND CMAKE_MODULE_PATH ${catch2_SOURCE_DIR}/extras)
     include(Catch)
@@ -107,6 +143,7 @@ if(CARROT_BUILD_BENCHMARKS)
             carrot-spsc 
             Catch2::Catch2WithMain
     )
+    carrot_apply_warnings(spsc_benchmark)
 
     if(MSVC)
         target_compile_options(spsc_benchmark PRIVATE /O2 /Ob2)
