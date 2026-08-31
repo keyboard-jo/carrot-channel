@@ -5,7 +5,10 @@ project(carrot-spsc
     LANGUAGES CXX
 )
 
-set(CMAKE_CXX_STANDARD 20)
+if(NOT CMAKE_CXX_STANDARD)
+    set(CMAKE_CXX_STANDARD 20)
+endif()
+
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
@@ -60,8 +63,6 @@ if(CARROT_ENABLE_SANITIZERS)
     elseif(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
         set(CARROT_SANITIZER_TYPE "address" CACHE STRING "Sanitizer type: address or thread")
 
-        # Suppress GCC cacheline interference size warning
-        add_compile_options(-Wno-interference-size)
 
         if(CARROT_SANITIZER_TYPE STREQUAL "address")
             message(STATUS "Sanitizers Enabled: AddressSanitizer (ASan) & UndefinedBehaviorSanitizer (UBSan)")
